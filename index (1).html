@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9ecff">
+<title>Glass</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#e9ecff;color:#201b4d;font:16px system-ui,sans-serif;overflow-x:hidden}
+.bg{position:fixed;inset:0;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(36px)}
+.bg i:nth-child(1){width:95vw;height:95vw;left:-30vw;top:-8vh;background:#7cc8ff}
+.bg i:nth-child(2){width:100vw;height:100vw;right:-42vw;top:24vh;background:#a988ff}
+.bg i:nth-child(3){width:90vw;height:90vw;left:-25vw;bottom:-10vh;background:#8fa6ff}
+main{position:relative;min-height:100%;display:flex;flex-direction:column;gap:14px;
+ padding:calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 20px)}
+.glass{background:linear-gradient(150deg,#ffffffa6,#ffffff40);
+ -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
+ border:1px solid #ffffffd0;box-shadow:inset 0 1px 1px #fff,0 16px 36px #4b3fb52e}
+header{border-radius:38px;padding:26px 26px 22px}
+#time{font-size:92px;line-height:1;font-weight:800;letter-spacing:-5px;font-variant-numeric:tabular-nums;
+ background:linear-gradient(100deg,#1677e8,#7b45ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+#date{margin-top:8px;font-weight:600;opacity:.75}
+form{border-radius:99px}
+input{width:100%;background:none;border:0;color:inherit;font:inherit;padding:19px 26px;outline:0}
+form:focus-within{border-color:#7b45ee}
+input::placeholder{color:#5a5590}
+nav{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;padding:20px 10px;border-radius:38px}
+nav a,nav button{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;color:inherit;
+ text-decoration:none;font:600 12px system-ui,sans-serif;min-width:0;user-select:none;-webkit-touch-callout:none}
+nav b{width:60px;height:60px;border-radius:22px;display:grid;place-items:center;font-size:24px;
+ background:#ffffffd9;box-shadow:0 6px 16px #4b3fb52b}
+nav img{width:32px;height:32px;border-radius:8px}
+nav a:active b,nav button:active b{transform:scale(.9)}
+nav span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<main>
+ <header class="glass"><div id="time"></div><div id="date"></div></header>
+ <form class="glass" action="https://www.google.com/search">
+  <input name="q" type="search" placeholder="Шукати в Google" autocomplete="off">
+ </form>
+ <nav class="glass" id="grid"></nav>
+</main>
+<script>
+const base=[["YouTube","https://m.youtube.com"],["Telegram","https://web.telegram.org"],
+["闲鱼","https://www.goofish.com"],["GitHub","https://github.com"],["Gmail","https://mail.google.com"],
+["Карти","https://maps.google.com"],["Reddit","https://www.reddit.com"]];
+let list=base;
+try{list=JSON.parse(localStorage.getItem("links"))||base}catch(e){}
+const save=()=>{try{localStorage.setItem("links",JSON.stringify(list))}catch(e){}draw()};
+function edit(i){
+ const old=list[i]||["","https://"];
+ const name=prompt("Назва (порожньо = видалити)",old[0]);
+ if(name===null)return;
+ if(!name){if(list[i]){list.splice(i,1);save()}return}
+ const url=prompt("Адреса",old[1]);
+ if(!url||!/^https?:\/\//.test(url))return;
+ list[i]=[name,url];save();
+}
+function tile(tag,icon,name){
+ const el=document.createElement(tag),b=document.createElement("b"),s=document.createElement("span");
+ b.textContent=icon;s.textContent=name;el.append(b,s);grid.append(el);return el;
+}
+function draw(){
+ grid.textContent="";
+ list.forEach(([n,u],i)=>{const a=tile("a",[...n][0],n);a.href=u;
+ const img=new Image();img.alt="";
+ img.onload=()=>a.firstChild.replaceChildren(img);
+ try{img.src="https://www.google.com/s2/favicons?sz=128&domain="+new URL(u).hostname}catch(e){}a.oncontextmenu=e=>{e.preventDefault();edit(i)}});
+ tile("button","+","Додати").onclick=()=>edit(list.length);
+}
+function tick(){
+ const d=new Date();
+ time.textContent=d.toLocaleTimeString("uk",{hour:"2-digit",minute:"2-digit"});
+ date.textContent=d.toLocaleDateString("uk",{weekday:"long",day:"numeric",month:"long"});
+}
+draw();tick();setInterval(tick,5000);
+</script>
+</body>
+</html>
